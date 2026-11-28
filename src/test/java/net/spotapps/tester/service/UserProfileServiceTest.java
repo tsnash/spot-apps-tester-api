@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.apache.commons.lang3.math.NumberUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,33 +50,33 @@ public class UserProfileServiceTest {
 
     @BeforeEach
     void setUp() {
-        testUserProfile1 = new UserProfile();
-        testUserProfile1.setUserId(VALID_EXISTING_IDS[0]);
-        testUserProfile1.setImages(new LinkedHashSet<>(Arrays.asList(
-                new UserImage(1L, "should"),
-                new UserImage(2L, "be"),
-                new UserImage(3L, "four"),
-                new UserImage(4L, "here"))));
-        testUserProfile1.setInterests(new LinkedHashSet<>(Arrays.asList(
-                new UserInterest(1L, "just"),
-                new UserInterest(2L, "some"),
-                new UserInterest(3L, "interests"))));
+        testUserProfile1 = createUserProfile(
+                VALID_EXISTING_IDS[0],
+                new LinkedHashSet<>(Arrays.asList(
+                        new UserImage(1L, "should"),
+                        new UserImage(2L, "be"),
+                        new UserImage(3L, "four"),
+                        new UserImage(4L, "here"))),
+                new LinkedHashSet<>(Arrays.asList(
+                        new UserInterest(1L, "just"),
+                        new UserInterest(2L, "some"),
+                        new UserInterest(3L, "interests"))));
 
         testUserProfileDto1 = UserProfileDto.convertUserProfileToDto(testUserProfile1);
 
-        testUserProfile2 = new UserProfile();
-        testUserProfile2.setUserId(VALID_EXISTING_IDS[1]);
-        testUserProfile2.setImages(new LinkedHashSet<>(Arrays.asList(
-                new UserImage(5L, "some"),
-                new UserImage(6L, "others"),
-                new UserImage(7L, "as"),
-                new UserImage(8L, "well"))));
-        testUserProfile2.setInterests(new LinkedHashSet<>(Arrays.asList(
-                new UserInterest(4L, "here"),
-                new UserInterest(5L, "are"),
-                new UserInterest(6L, "more"),
-                new UserInterest(7L, "of"),
-                new UserInterest(8L, "them"))));
+        testUserProfile2 = createUserProfile(
+                VALID_EXISTING_IDS[1],
+                new LinkedHashSet<>(Arrays.asList(
+                        new UserImage(5L, "some"),
+                        new UserImage(6L, "others"),
+                        new UserImage(7L, "as"),
+                        new UserImage(8L, "well"))),
+                new LinkedHashSet<>(Arrays.asList(
+                        new UserInterest(4L, "here"),
+                        new UserInterest(5L, "are"),
+                        new UserInterest(6L, "more"),
+                        new UserInterest(7L, "of"),
+                        new UserInterest(8L, "them"))));
 
         testUserProfileDto2 = UserProfileDto.convertUserProfileToDto(testUserProfile2);
 
@@ -106,6 +107,14 @@ public class UserProfileServiceTest {
                 .thenReturn(Arrays.asList(testUserProfile1, testUserProfile2));
 
         userProfileService = new UserProfileServiceImpl(repository);
+    }
+
+    private static UserProfile createUserProfile(Long userId, Set<UserImage> images, Set<UserInterest> interests) {
+        UserProfile userProfile = new UserProfile();
+        userProfile.setUserId(userId);
+        userProfile.setImages(images);
+        userProfile.setInterests(interests);
+        return userProfile;
     }
 
     private static Long idParser(String string) {

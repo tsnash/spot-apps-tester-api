@@ -1,33 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class RelationshipInterestTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentRelationshipInterests")
     public void testRelationshipInterestInequality(RelationshipInterest testRelationshipInterest1, RelationshipInterest testRelationshipInterest2) {
-        assertNotEquals(testRelationshipInterest1, testRelationshipInterest2, "Different relationship interests should not be equal");
+        EqualityTestHelper.assertInequality(testRelationshipInterest1, testRelationshipInterest2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalRelationshipInterests")
     public void testRelationshipInterestEquality(RelationshipInterest testRelationshipInterest1, RelationshipInterest testRelationshipInterest2) {
-        assertEquals(testRelationshipInterest1, testRelationshipInterest2, "Identical relationship interests should be equal");
+        EqualityTestHelper.assertEquality(testRelationshipInterest1, testRelationshipInterest2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalRelationshipInterests")
     public void testRelationshipInterestHashcodeEquality(RelationshipInterest testRelationshipInterest1, RelationshipInterest testRelationshipInterest2) {
-        assertEquals(testRelationshipInterest1.hashCode(), testRelationshipInterest2.hashCode(),
-                "Identical relationship interests should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testRelationshipInterest1, testRelationshipInterest2);
+    }
+
+    @Test
+    public void testRelationshipInterestDifferentTypeInequality() {
+        RelationshipInterest relationshipInterest = new RelationshipInterest("Friendship");
+        relationshipInterest.setRelationshipInterestId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(relationshipInterest);
     }
 
     private static Stream<Arguments> provideDifferentRelationshipInterests() {
@@ -37,11 +43,9 @@ public class RelationshipInterestTest {
         RelationshipInterest relationshipInterest2 = new RelationshipInterest("Dating");
         relationshipInterest2.setRelationshipInterestId(2L);
 
-        RelationshipInterest relationshipInterestNull = null;
-
         return Stream.of(
                 Arguments.of(relationshipInterest1, relationshipInterest2),
-                Arguments.of(relationshipInterest1, relationshipInterestNull));
+                Arguments.of(relationshipInterest1, null));
     }
 
     private static Stream<Arguments> provideIdenticalRelationshipInterests() {

@@ -1,33 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class HouseholdStatusTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentHouseholdStatuses")
     public void testHouseholdStatusInequality(HouseholdStatus testHouseholdStatus1, HouseholdStatus testHouseholdStatus2) {
-        assertNotEquals(testHouseholdStatus1, testHouseholdStatus2, "Different household statuses should not be equal");
+        EqualityTestHelper.assertInequality(testHouseholdStatus1, testHouseholdStatus2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalHouseholdStatuses")
     public void testHouseholdStatusEquality(HouseholdStatus testHouseholdStatus1, HouseholdStatus testHouseholdStatus2) {
-        assertEquals(testHouseholdStatus1, testHouseholdStatus2, "Identical household statuses should be equal");
+        EqualityTestHelper.assertEquality(testHouseholdStatus1, testHouseholdStatus2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalHouseholdStatuses")
     public void testHouseholdStatusHashcodeEquality(HouseholdStatus testHouseholdStatus1, HouseholdStatus testHouseholdStatus2) {
-        assertEquals(testHouseholdStatus1.hashCode(), testHouseholdStatus2.hashCode(),
-                "Identical household statuses should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testHouseholdStatus1, testHouseholdStatus2);
+    }
+
+    @Test
+    public void testHouseholdStatusDifferentTypeInequality() {
+        HouseholdStatus householdStatus = new HouseholdStatus("Full-time");
+        householdStatus.setHouseholdStatusId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(householdStatus);
     }
 
     private static Stream<Arguments> provideDifferentHouseholdStatuses() {
@@ -37,11 +43,9 @@ public class HouseholdStatusTest {
         HouseholdStatus householdStatus2 = new HouseholdStatus("Part-time");
         householdStatus2.setHouseholdStatusId(2L);
 
-        HouseholdStatus householdNull = null;
-
         return Stream.of(
                 Arguments.of(householdStatus1, householdStatus2),
-                Arguments.of(householdStatus1, householdNull));
+                Arguments.of(householdStatus1, null));
     }
 
     private static Stream<Arguments> provideIdenticalHouseholdStatuses() {

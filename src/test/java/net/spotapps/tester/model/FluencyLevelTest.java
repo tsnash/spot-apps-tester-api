@@ -1,37 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class FluencyLevelTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentFluencyLevels")
     public void testFluencyLevelInequality(FluencyLevel testFluencyLevel1, FluencyLevel testFluencyLevel2) {
-        assertNotEquals(testFluencyLevel1, testFluencyLevel2, "Different fluency levels should not be equal");
-        if (testFluencyLevel2 != null) {
-            assertNotEquals(testFluencyLevel2, testFluencyLevel1, "Inequality should be symmetric");
-        }
+        EqualityTestHelper.assertInequality(testFluencyLevel1, testFluencyLevel2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalFluencyLevels")
     public void testFluencyLevelEquality(FluencyLevel testFluencyLevel1, FluencyLevel testFluencyLevel2) {
-        assertEquals(testFluencyLevel1, testFluencyLevel2, "Identical fluency levels should be equal");
-        assertEquals(testFluencyLevel2, testFluencyLevel1, "Equality should be symmetric");
+        EqualityTestHelper.assertEquality(testFluencyLevel1, testFluencyLevel2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalFluencyLevels")
     public void testFluencyLevelHashcodeEquality(FluencyLevel testFluencyLevel1, FluencyLevel testFluencyLevel2) {
-        assertEquals(testFluencyLevel1.hashCode(), testFluencyLevel2.hashCode(),
-                "Identical fluency levels should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testFluencyLevel1, testFluencyLevel2);
+    }
+
+    @Test
+    public void testFluencyLevelDifferentTypeInequality() {
+        FluencyLevel fluencyLevel = new FluencyLevel("Native");
+        fluencyLevel.setFluencyLevelId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(fluencyLevel);
     }
 
     private static Stream<Arguments> provideDifferentFluencyLevels() {
@@ -44,12 +46,10 @@ public class FluencyLevelTest {
         FluencyLevel fluencyWithSameIdDifferentName = new FluencyLevel("Fluent");
         fluencyWithSameIdDifferentName.setFluencyLevelId(1L);
 
-        FluencyLevel fluencyLevelNull = null;
-
         return Stream.of(
                 Arguments.of(fluencyLevel1, fluencyLevel2),
                 Arguments.of(fluencyLevel1, fluencyWithSameIdDifferentName),
-                Arguments.of(fluencyLevel1, fluencyLevelNull));
+                Arguments.of(fluencyLevel1, null));
     }
 
     private static Stream<Arguments> provideIdenticalFluencyLevels() {

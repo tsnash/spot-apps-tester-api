@@ -1,47 +1,48 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class TravelDurationTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentTravelDurations")
     public void testTravelDurationInequality(TravelDuration testTravelDuration1, TravelDuration testTravelDuration2) {
-        assertNotEquals(testTravelDuration1, testTravelDuration2, "Different travel durations should not be equal");
-        if (testTravelDuration2 != null) {
-            assertNotEquals(testTravelDuration2, testTravelDuration1, "Inequality should be symmetric");
-        }
+        EqualityTestHelper.assertInequality(testTravelDuration1, testTravelDuration2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalTravelDurations")
     public void testTravelDurationEquality(TravelDuration testTravelDuration1, TravelDuration testTravelDuration2) {
-        assertEquals(testTravelDuration1, testTravelDuration2, "Identical travel durations should be equal");
-        assertEquals(testTravelDuration2, testTravelDuration1, "Equality should be symmetric");
+        EqualityTestHelper.assertEquality(testTravelDuration1, testTravelDuration2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalTravelDurations")
     public void testTravelDurationHashcodeEquality(TravelDuration testTravelDuration1, TravelDuration testTravelDuration2) {
-        assertEquals(testTravelDuration1.hashCode(), testTravelDuration2.hashCode(),
-                "Identical travel durations should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testTravelDuration1, testTravelDuration2);
+    }
+
+    @Test
+    public void testTravelDurationDifferentTypeInequality() {
+        TravelDuration travelDuration = new TravelDuration("Weekend");
+        travelDuration.setTravelDurationId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(travelDuration);
     }
 
     private static Stream<Arguments> provideDifferentTravelDurations() {
         TravelDuration travelDuration1 = new TravelDuration("Weekend");
         TravelDuration travelDuration2 = new TravelDuration("Week");
-        TravelDuration travelDurationNull = null;
 
         return Stream.of(
                 Arguments.of(travelDuration1, travelDuration2),
-                Arguments.of(travelDuration1, travelDurationNull));
+                Arguments.of(travelDuration1, null));
     }
 
     private static Stream<Arguments> provideIdenticalTravelDurations() {

@@ -1,33 +1,37 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class UserImageTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentUserImages")
     public void testUserImageInequality(UserImage testUserImage1, UserImage testUserImage2) {
-        assertNotEquals(testUserImage1, testUserImage2, "Different user images should not be equal");
+        EqualityTestHelper.assertInequality(testUserImage1, testUserImage2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalUserImages")
     public void testUserImageEquality(UserImage testUserImage1, UserImage testUserImage2) {
-        assertEquals(testUserImage1, testUserImage2, "Identical user images should be equal");
+        EqualityTestHelper.assertEquality(testUserImage1, testUserImage2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalUserImages")
     public void testUserImageHashcodeEquality(UserImage testUserImage1, UserImage testUserImage2) {
-        assertEquals(testUserImage1.hashCode(), testUserImage2.hashCode(),
-                "Identical user images should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testUserImage1, testUserImage2);
+    }
+
+    @Test
+    public void testUserImageDifferentTypeInequality() {
+        EqualityTestHelper.assertDifferentTypeInequality(new UserImage(1L, "img.png"));
     }
 
     private static Stream<Arguments> provideDifferentUserImages() {
@@ -50,11 +54,12 @@ public class UserImageTest {
     private static Stream<Arguments> provideIdenticalUserImages() {
         UserImage userImage1 = new UserImage(1L, "img.png");
         UserImage userImage2 = new UserImage(1L, "img.png");
-        UserImage userImageNull = new UserImage();
+        UserImage userImageNull1 = new UserImage();
+        UserImage userImageNull2 = new UserImage();
 
         return Stream.of(
                 Arguments.of(userImage1, userImage1),
                 Arguments.of(userImage1, userImage2),
-                Arguments.of(userImageNull, userImageNull));
+                Arguments.of(userImageNull1, userImageNull2));
     }
 }

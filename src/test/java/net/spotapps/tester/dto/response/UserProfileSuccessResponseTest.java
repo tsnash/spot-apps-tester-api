@@ -30,7 +30,8 @@ public class UserProfileSuccessResponseTest {
 
     @ParameterizedTest
     @MethodSource("provideIdenticalSuccessResponses")
-    public void testUserProfileSuccessResponseHashcodeEquality(UserProfileSuccessResponse testUserProfileSuccessResponse1,
+    public void testUserProfileSuccessResponseHashcodeEquality(
+            UserProfileSuccessResponse testUserProfileSuccessResponse1,
             UserProfileSuccessResponse testUserProfileSuccessResponse2) {
         EqualityTestHelper.assertHashcodeEquality(testUserProfileSuccessResponse1, testUserProfileSuccessResponse2);
     }

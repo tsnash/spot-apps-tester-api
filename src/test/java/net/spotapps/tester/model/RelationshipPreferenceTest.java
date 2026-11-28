@@ -1,13 +1,13 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class RelationshipPreferenceTest {
 
@@ -15,27 +15,28 @@ public class RelationshipPreferenceTest {
     @MethodSource("provideDifferentRelationshipPreferences")
     public void testRelationshipPreferenceInequality(RelationshipPreference testRelationshipPreference1,
             RelationshipPreference testRelationshipPreference2) {
-        assertNotEquals(testRelationshipPreference1, testRelationshipPreference2,
-                "Different relationship preferences should not be equal");
-        if (testRelationshipPreference2 != null) {
-            assertNotEquals(testRelationshipPreference2, testRelationshipPreference1, "Inequality should be symmetric");
-        }
+        EqualityTestHelper.assertInequality(testRelationshipPreference1, testRelationshipPreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalRelationshipPreferences")
     public void testRelationshipPreferenceEquality(RelationshipPreference testRelationshipPreference1,
             RelationshipPreference testRelationshipPreference2) {
-        assertEquals(testRelationshipPreference1, testRelationshipPreference2, "Identical relationship preferences should be equal");
-        assertEquals(testRelationshipPreference2, testRelationshipPreference1, "Equality should be symmetric");
+        EqualityTestHelper.assertEquality(testRelationshipPreference1, testRelationshipPreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalRelationshipPreferences")
     public void testRelationshipPreferenceHashcodeEquality(RelationshipPreference testRelationshipPreference1,
             RelationshipPreference testRelationshipPreference2) {
-        assertEquals(testRelationshipPreference1.hashCode(), testRelationshipPreference2.hashCode(),
-                "Identical relationship preferences should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testRelationshipPreference1, testRelationshipPreference2);
+    }
+
+    @Test
+    public void testRelationshipPreferenceDifferentTypeInequality() {
+        RelationshipPreference relationshipPreference = new RelationshipPreference();
+        relationshipPreference.setUserId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(relationshipPreference);
     }
 
     private static Stream<Arguments> provideDifferentRelationshipPreferences() {

@@ -1,37 +1,37 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class LanguageTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentLanguages")
     public void testLanguageInequality(Language testLanguage1, Language testLanguage2) {
-        assertNotEquals(testLanguage1, testLanguage2, "Different languages should not be equal");
-        if (testLanguage2 != null) {
-            assertNotEquals(testLanguage2, testLanguage1, "Inequality should be symmetric");
-        }
+        EqualityTestHelper.assertInequality(testLanguage1, testLanguage2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalLanguages")
     public void testLanguageEquality(Language testLanguage1, Language testLanguage2) {
-        assertEquals(testLanguage1, testLanguage2, "Identical languages should be equal");
-        assertEquals(testLanguage2, testLanguage1, "Equality should be symmetric");
+        EqualityTestHelper.assertEquality(testLanguage1, testLanguage2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalLanguages")
     public void testLanguageHashcodeEquality(Language testLanguage1, Language testLanguage2) {
-        assertEquals(testLanguage1.hashCode(), testLanguage2.hashCode(),
-                "Identical languages should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testLanguage1, testLanguage2);
+    }
+
+    @Test
+    public void testLanguageDifferentTypeInequality() {
+        EqualityTestHelper.assertDifferentTypeInequality(createFullLanguage(1L));
     }
 
     private static Stream<Arguments> provideDifferentLanguages() {
@@ -41,26 +41,16 @@ public class LanguageTest {
         Language language2 = new Language();
         language2.setLanguageId(2L);
 
-        Language languageNull = new Language();
-        languageNull.setLanguageId(null);
-
+        Language languageNull1 = new Language();
         Language languageNull2 = new Language();
-        languageNull2.setLanguageId(null);
 
-        Language language1AllFields = new Language();
-        language1AllFields.setLanguageId(1L);
-        language1AllFields.setName("English");
-        language1AllFields.setFluency(new FluencyLevel("Native"));
-
-        Language language2AllFields = new Language();
-        language2AllFields.setLanguageId(2L);
-        language2AllFields.setName("English");
-        language2AllFields.setFluency(new FluencyLevel("Native"));
+        Language language1AllFields = createFullLanguage(1L);
+        Language language2AllFields = createFullLanguage(2L);
 
         return Stream.of(
                 Arguments.of(language1, language2),
-                Arguments.of(language1, languageNull),
-                Arguments.of(languageNull, languageNull2),
+                Arguments.of(language1, languageNull1),
+                Arguments.of(languageNull1, languageNull2),
                 Arguments.of(language1, null),
                 Arguments.of(language1AllFields, language2AllFields));
     }
@@ -72,14 +62,19 @@ public class LanguageTest {
         Language language2 = new Language();
         language2.setLanguageId(1L);
 
-        Language language1AllFields = new Language();
-        language1AllFields.setLanguageId(1L);
-        language1AllFields.setName("English");
-        language1AllFields.setFluency(new FluencyLevel("Native"));
+        Language language1AllFields = createFullLanguage(1L);
 
         return Stream.of(
                 Arguments.of(language1, language1),
                 Arguments.of(language1, language2),
                 Arguments.of(language1, language1AllFields));
+    }
+
+    private static Language createFullLanguage(Long languageId) {
+        Language language = new Language();
+        language.setLanguageId(languageId);
+        language.setName("English");
+        language.setFluency(new FluencyLevel("Native"));
+        return language;
     }
 }

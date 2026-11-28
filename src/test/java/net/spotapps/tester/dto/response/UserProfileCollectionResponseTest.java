@@ -35,7 +35,8 @@ public class UserProfileCollectionResponseTest {
     public void testUserProfileCollectionResponseHashcodeEquality(
             UserProfileCollectionResponse testUserProfileCollectionResponse1,
             UserProfileCollectionResponse testUserProfileCollectionResponse2) {
-        EqualityTestHelper.assertHashcodeEquality(testUserProfileCollectionResponse1, testUserProfileCollectionResponse2);
+        EqualityTestHelper.assertHashcodeEquality(testUserProfileCollectionResponse1,
+                testUserProfileCollectionResponse2);
     }
 
     @Test

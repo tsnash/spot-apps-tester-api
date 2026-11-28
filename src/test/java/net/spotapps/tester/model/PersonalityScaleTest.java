@@ -1,33 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class PersonalityScaleTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentPersonalityScales")
     public void testPersonalityScaleInequality(PersonalityScale testPersonalityScale1, PersonalityScale testPersonalityScale2) {
-        assertNotEquals(testPersonalityScale1, testPersonalityScale2, "Different personality scales should not be equal");
+        EqualityTestHelper.assertInequality(testPersonalityScale1, testPersonalityScale2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalPersonalityScales")
     public void testPersonalityScaleEquality(PersonalityScale testPersonalityScale1, PersonalityScale testPersonalityScale2) {
-        assertEquals(testPersonalityScale1, testPersonalityScale2, "Identical personality scales should be equal");
+        EqualityTestHelper.assertEquality(testPersonalityScale1, testPersonalityScale2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalPersonalityScales")
     public void testPersonalityScaleHashcodeEquality(PersonalityScale testPersonalityScale1, PersonalityScale testPersonalityScale2) {
-        assertEquals(testPersonalityScale1.hashCode(), testPersonalityScale2.hashCode(),
-                "Identical personality scales should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testPersonalityScale1, testPersonalityScale2);
+    }
+
+    @Test
+    public void testPersonalityScaleDifferentTypeInequality() {
+        PersonalityScale personalityScale = new PersonalityScale("1");
+        personalityScale.setPersonalityScaleId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(personalityScale);
     }
 
     private static Stream<Arguments> provideDifferentPersonalityScales() {
@@ -37,11 +43,9 @@ public class PersonalityScaleTest {
         PersonalityScale personalityScale2 = new PersonalityScale("2");
         personalityScale2.setPersonalityScaleId(2L);
 
-        PersonalityScale personalityScaleNull = null;
-
         return Stream.of(
                 Arguments.of(personalityScale1, personalityScale2),
-                Arguments.of(personalityScale1, personalityScaleNull));
+                Arguments.of(personalityScale1, null));
     }
 
     private static Stream<Arguments> provideIdenticalPersonalityScales() {

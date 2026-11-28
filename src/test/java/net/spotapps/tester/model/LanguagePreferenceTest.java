@@ -2,6 +2,7 @@ package net.spotapps.tester.model;
 
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -29,6 +30,13 @@ public class LanguagePreferenceTest {
     public void testLanguagePreferenceHashcodeEquality(LanguagePreference testLanguagePreference1,
             LanguagePreference testLanguagePreference2) {
         EqualityTestHelper.assertHashcodeEquality(testLanguagePreference1, testLanguagePreference2);
+    }
+
+    @Test
+    public void testLanguagePreferenceDifferentTypeInequality() {
+        LanguagePreference languagePreference = new LanguagePreference();
+        languagePreference.setUserId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(languagePreference);
     }
 
     private static Stream<Arguments> provideDifferentLanguagePreferences() {

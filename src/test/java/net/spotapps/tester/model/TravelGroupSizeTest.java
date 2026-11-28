@@ -2,6 +2,7 @@ package net.spotapps.tester.model;
 
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -26,6 +27,13 @@ public class TravelGroupSizeTest {
     @MethodSource("provideIdenticalTravelGroupSizes")
     public void testTravelGroupSizeHashcodeEquality(TravelGroupSize testTravelGroupSize1, TravelGroupSize testTravelGroupSize2) {
         EqualityTestHelper.assertHashcodeEquality(testTravelGroupSize1, testTravelGroupSize2);
+    }
+
+    @Test
+    public void testTravelGroupSizeDifferentTypeInequality() {
+        TravelGroupSize travelGroupSize = new TravelGroupSize("Solo");
+        travelGroupSize.setTravelGroupSizeId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(travelGroupSize);
     }
 
     private static Stream<Arguments> provideDifferentTravelGroupSizes() {

@@ -1,37 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class OrientationTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentOrientations")
     public void testOrientationInequality(Orientation testOrientation1, Orientation testOrientation2) {
-        assertNotEquals(testOrientation1, testOrientation2, "Different orientations should not be equal");
-        if (testOrientation2 != null) {
-            assertNotEquals(testOrientation2, testOrientation1, "Inequality should be symmetric");
-        }
+        EqualityTestHelper.assertInequality(testOrientation1, testOrientation2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalOrientations")
     public void testOrientationEquality(Orientation testOrientation1, Orientation testOrientation2) {
-        assertEquals(testOrientation1, testOrientation2, "Identical orientations should be equal");
-        assertEquals(testOrientation2, testOrientation1, "Equality should be symmetric");
+        EqualityTestHelper.assertEquality(testOrientation1, testOrientation2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalOrientations")
     public void testOrientationHashcodeEquality(Orientation testOrientation1, Orientation testOrientation2) {
-        assertEquals(testOrientation1.hashCode(), testOrientation2.hashCode(),
-                "Identical orientations should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testOrientation1, testOrientation2);
+    }
+
+    @Test
+    public void testOrientationDifferentTypeInequality() {
+        Orientation orientation = new Orientation("Straight");
+        orientation.setOrientationId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(orientation);
     }
 
     private static Stream<Arguments> provideDifferentOrientations() {
@@ -41,11 +43,14 @@ public class OrientationTest {
         Orientation orientation2 = new Orientation("Gay");
         orientation2.setOrientationId(2L);
 
-        Orientation orientationNull = null;
+        Orientation orientationNull1 = new Orientation("Straight");
+        Orientation orientationNull2 = new Orientation("Straight");
 
         return Stream.of(
                 Arguments.of(orientation1, orientation2),
-                Arguments.of(orientation1, orientationNull));
+                Arguments.of(orientation1, orientationNull1),
+                Arguments.of(orientationNull1, orientationNull2),
+                Arguments.of(orientation1, null));
     }
 
     private static Stream<Arguments> provideIdenticalOrientations() {
