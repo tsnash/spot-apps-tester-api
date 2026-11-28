@@ -5,3 +5,7 @@ spring:
 
 encryption:
   key: ${TEST_ENCRYPTION_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+
+tester:
+  lookups:
+    seed-on-startup: false

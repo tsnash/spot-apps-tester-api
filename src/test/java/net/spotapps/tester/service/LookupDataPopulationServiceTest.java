@@ -14,7 +14,7 @@ import net.spotapps.tester.dao.ReligionRepository;
 import net.spotapps.tester.model.Gender;
 import net.spotapps.tester.model.Religion;
 
-@SpringBootTest
+@SpringBootTest(properties = "tester.lookups.seed-on-startup=true")
 @Transactional
 public class LookupDataPopulationServiceTest {
 
