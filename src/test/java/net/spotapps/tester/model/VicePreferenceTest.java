@@ -1,13 +1,13 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class VicePreferenceTest {
 
@@ -15,27 +15,28 @@ public class VicePreferenceTest {
     @MethodSource("provideDifferentVicePreferences")
     public void testVicePreferenceInequality(VicePreference testVicePreference1,
             VicePreference testVicePreference2) {
-        assertNotEquals(testVicePreference1, testVicePreference2,
-                "Different vice preferences should not be equal");
-        if (testVicePreference2 != null) {
-            assertNotEquals(testVicePreference2, testVicePreference1, "Inequality should be symmetric");
-        }
+        EqualityTestHelper.assertInequality(testVicePreference1, testVicePreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalVicePreferences")
     public void testVicePreferenceEquality(VicePreference testVicePreference1,
             VicePreference testVicePreference2) {
-        assertEquals(testVicePreference1, testVicePreference2, "Identical vice preferences should be equal");
-        assertEquals(testVicePreference2, testVicePreference1, "Equality should be symmetric");
+        EqualityTestHelper.assertEquality(testVicePreference1, testVicePreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalVicePreferences")
     public void testVicePreferenceHashcodeEquality(VicePreference testVicePreference1,
             VicePreference testVicePreference2) {
-        assertEquals(testVicePreference1.hashCode(), testVicePreference2.hashCode(),
-                "Identical vice preferences should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testVicePreference1, testVicePreference2);
+    }
+
+    @Test
+    public void testVicePreferenceDifferentTypeInequality() {
+        VicePreference vicePreference = new VicePreference();
+        vicePreference.setUserId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(vicePreference);
     }
 
     private static Stream<Arguments> provideDifferentVicePreferences() {

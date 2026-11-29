@@ -1,13 +1,13 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class SocialPersonalityTest {
 
@@ -15,50 +15,57 @@ public class SocialPersonalityTest {
     @MethodSource("provideDifferentSocialPersonalities")
     public void testSocialPersonalityInequality(SocialPersonality testSocialPersonality1,
             SocialPersonality testSocialPersonality2) {
-        assertNotEquals(testSocialPersonality1, testSocialPersonality2,
-                "Different social personalities should not be equal");
-        if (testSocialPersonality2 != null) {
-            assertNotEquals(testSocialPersonality2, testSocialPersonality1, "Inequality should be symmetric");
-        }
+        EqualityTestHelper.assertInequality(testSocialPersonality1, testSocialPersonality2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalSocialPersonalities")
     public void testSocialPersonalityEquality(SocialPersonality testSocialPersonality1,
             SocialPersonality testSocialPersonality2) {
-        assertEquals(testSocialPersonality1, testSocialPersonality2, "Identical social personalities should be equal");
-        assertEquals(testSocialPersonality2, testSocialPersonality1, "Equality should be symmetric");
+        EqualityTestHelper.assertEquality(testSocialPersonality1, testSocialPersonality2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalSocialPersonalities")
     public void testSocialPersonalityHashcodeEquality(SocialPersonality testSocialPersonality1,
             SocialPersonality testSocialPersonality2) {
-        assertEquals(testSocialPersonality1.hashCode(), testSocialPersonality2.hashCode(),
-                "Identical social personalities should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testSocialPersonality1, testSocialPersonality2);
+    }
+
+    @Test
+    public void testSocialPersonalityDifferentTypeInequality() {
+        EqualityTestHelper.assertDifferentTypeInequality(createFullSocialPersonality(1L));
     }
 
     private static Stream<Arguments> provideDifferentSocialPersonalities() {
-        SocialPersonality socialPersonality1 = createSocialPersonality(1L, "1", "2", "3", "4", "5");
-        SocialPersonality socialPersonality2 = createSocialPersonality(2L, "1", "2", "3", "4", "5");
-        SocialPersonality socialPersonalityNull = createSocialPersonality(null, null, null, null, null, null);
-        SocialPersonality socialPersonalityNull2 = createSocialPersonality(null, null, null, null, null, null);
+        SocialPersonality socialPersonality1 = new SocialPersonality();
+        socialPersonality1.setUserId(1L);
 
-        SocialPersonality socialPersonality1AllFields = createSocialPersonality(1L, "1", "2", "3", "4", "5");
-        SocialPersonality socialPersonality2AllFields = createSocialPersonality(2L, "1", "2", "3", "4", "5");
+        SocialPersonality socialPersonality2 = new SocialPersonality();
+        socialPersonality2.setUserId(2L);
+
+        SocialPersonality socialPersonalityNull1 = new SocialPersonality();
+        SocialPersonality socialPersonalityNull2 = new SocialPersonality();
+
+        SocialPersonality socialPersonality1AllFields = createFullSocialPersonality(1L);
+        SocialPersonality socialPersonality2AllFields = createFullSocialPersonality(2L);
 
         return Stream.of(
                 Arguments.of(socialPersonality1, socialPersonality2),
-                Arguments.of(socialPersonality1, socialPersonalityNull),
-                Arguments.of(socialPersonalityNull, socialPersonalityNull2),
+                Arguments.of(socialPersonality1, socialPersonalityNull1),
+                Arguments.of(socialPersonalityNull1, socialPersonalityNull2),
                 Arguments.of(socialPersonality1, null),
                 Arguments.of(socialPersonality1AllFields, socialPersonality2AllFields));
     }
 
     private static Stream<Arguments> provideIdenticalSocialPersonalities() {
-        SocialPersonality socialPersonality1 = createSocialPersonality(1L, null, null, null, null, null);
-        SocialPersonality socialPersonality2 = createSocialPersonality(1L, null, null, null, null, null);
-        SocialPersonality socialPersonality1AllFields = createSocialPersonality(1L, "1", "2", "3", "4", "5");
+        SocialPersonality socialPersonality1 = new SocialPersonality();
+        socialPersonality1.setUserId(1L);
+
+        SocialPersonality socialPersonality2 = new SocialPersonality();
+        socialPersonality2.setUserId(1L);
+
+        SocialPersonality socialPersonality1AllFields = createFullSocialPersonality(1L);
 
         return Stream.of(
                 Arguments.of(socialPersonality1, socialPersonality1),
@@ -66,14 +73,14 @@ public class SocialPersonalityTest {
                 Arguments.of(socialPersonality1, socialPersonality1AllFields));
     }
 
-    private static SocialPersonality createSocialPersonality(Long userId, String openness, String conscientiousness, String extraversion, String agreeableness, String neuroticism) {
-        SocialPersonality sp = new SocialPersonality();
-        sp.setUserId(userId);
-        if (openness != null) sp.setOpenness(new PersonalityScale(openness));
-        if (conscientiousness != null) sp.setConscientiousness(new PersonalityScale(conscientiousness));
-        if (extraversion != null) sp.setExtraversion(new PersonalityScale(extraversion));
-        if (agreeableness != null) sp.setAgreeableness(new PersonalityScale(agreeableness));
-        if (neuroticism != null) sp.setNeuroticism(new PersonalityScale(neuroticism));
-        return sp;
+    private static SocialPersonality createFullSocialPersonality(Long userId) {
+        SocialPersonality socialPersonality = new SocialPersonality();
+        socialPersonality.setUserId(userId);
+        socialPersonality.setOpenness(new PersonalityScale("1"));
+        socialPersonality.setConscientiousness(new PersonalityScale("2"));
+        socialPersonality.setExtraversion(new PersonalityScale("3"));
+        socialPersonality.setAgreeableness(new PersonalityScale("4"));
+        socialPersonality.setNeuroticism(new PersonalityScale("5"));
+        return socialPersonality;
     }
 }

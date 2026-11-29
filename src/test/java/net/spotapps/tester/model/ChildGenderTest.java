@@ -1,33 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class ChildGenderTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentChildGenders")
     public void testChildGenderInequality(ChildGender testChildGender1, ChildGender testChildGender2) {
-        assertNotEquals(testChildGender1, testChildGender2, "Different child genders should not be equal");
+        EqualityTestHelper.assertInequality(testChildGender1, testChildGender2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalChildGenders")
     public void testChildGenderEquality(ChildGender testChildGender1, ChildGender testChildGender2) {
-        assertEquals(testChildGender1, testChildGender2, "Identical child genders should be equal");
+        EqualityTestHelper.assertEquality(testChildGender1, testChildGender2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalChildGenders")
     public void testChildGenderHashcodeEquality(ChildGender testChildGender1, ChildGender testChildGender2) {
-        assertEquals(testChildGender1.hashCode(), testChildGender2.hashCode(),
-                "Identical child genders should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testChildGender1, testChildGender2);
+    }
+
+    @Test
+    public void testChildGenderDifferentTypeInequality() {
+        ChildGender childGender = new ChildGender("Male");
+        childGender.setChildGenderId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(childGender);
     }
 
     private static Stream<Arguments> provideDifferentChildGenders() {
@@ -37,11 +43,14 @@ public class ChildGenderTest {
         ChildGender childGender2 = new ChildGender("Female");
         childGender2.setChildGenderId(2L);
 
-        ChildGender childGenderNull = null;
+        ChildGender childGenderNullName1 = new ChildGender();
+        ChildGender childGenderNullName2 = new ChildGender();
 
         return Stream.of(
                 Arguments.of(childGender1, childGender2),
-                Arguments.of(childGender1, childGenderNull));
+                Arguments.of(childGenderNullName1, childGenderNullName2),
+                Arguments.of(childGender1, childGenderNullName1),
+                Arguments.of(childGender1, null));
     }
 
     private static Stream<Arguments> provideIdenticalChildGenders() {

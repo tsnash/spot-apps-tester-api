@@ -1,33 +1,37 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class UserInterestTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentUserInterests")
     public void testUserInterestInequality(UserInterest testUserInterest1, UserInterest testUserInterest2) {
-        assertNotEquals(testUserInterest1, testUserInterest2, "Different user interests should not be equal");
+        EqualityTestHelper.assertInequality(testUserInterest1, testUserInterest2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalUserInterests")
     public void testUserInterestEquality(UserInterest testUserInterest1, UserInterest testUserInterest2) {
-        assertEquals(testUserInterest1, testUserInterest2, "Identical user interests should be equal");
+        EqualityTestHelper.assertEquality(testUserInterest1, testUserInterest2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalUserInterests")
     public void testUserInterestHashcodeEquality(UserInterest testUserInterest1, UserInterest testUserInterest2) {
-        assertEquals(testUserInterest1.hashCode(), testUserInterest2.hashCode(),
-                "Identical user interests should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testUserInterest1, testUserInterest2);
+    }
+
+    @Test
+    public void testUserInterestDifferentTypeInequality() {
+        EqualityTestHelper.assertDifferentTypeInequality(new UserInterest(1L, "coding"));
     }
 
     private static Stream<Arguments> provideDifferentUserInterests() {
@@ -50,11 +54,12 @@ public class UserInterestTest {
     private static Stream<Arguments> provideIdenticalUserInterests() {
         UserInterest userInterest1 = new UserInterest(1L, "coding");
         UserInterest userInterest2 = new UserInterest(1L, "coding");
-        UserInterest userInterestNull = new UserInterest();
+        UserInterest userInterestNull1 = new UserInterest();
+        UserInterest userInterestNull2 = new UserInterest();
 
         return Stream.of(
                 Arguments.of(userInterest1, userInterest1),
                 Arguments.of(userInterest1, userInterest2),
-                Arguments.of(userInterestNull, userInterestNull));
+                Arguments.of(userInterestNull1, userInterestNull2));
     }
 }

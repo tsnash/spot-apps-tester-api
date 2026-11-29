@@ -1,37 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class DietPreferenceTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentDietPreferences")
     public void testDietPreferenceInequality(DietPreference testDietPreference1, DietPreference testDietPreference2) {
-        assertNotEquals(testDietPreference1, testDietPreference2, "Different diet preferences should not be equal");
-        if (testDietPreference2 != null) {
-            assertNotEquals(testDietPreference2, testDietPreference1, "Inequality should be symmetric");
-        }
+        EqualityTestHelper.assertInequality(testDietPreference1, testDietPreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalDietPreferences")
     public void testDietPreferenceEquality(DietPreference testDietPreference1, DietPreference testDietPreference2) {
-        assertEquals(testDietPreference1, testDietPreference2, "Identical diet preferences should be equal");
-        assertEquals(testDietPreference2, testDietPreference1, "Equality should be symmetric");
+        EqualityTestHelper.assertEquality(testDietPreference1, testDietPreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalDietPreferences")
     public void testDietPreferenceHashcodeEquality(DietPreference testDietPreference1, DietPreference testDietPreference2) {
-        assertEquals(testDietPreference1.hashCode(), testDietPreference2.hashCode(),
-                "Identical diet preferences should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testDietPreference1, testDietPreference2);
+    }
+
+    @Test
+    public void testDietPreferenceDifferentTypeInequality() {
+        DietPreference dietPreference = new DietPreference();
+        dietPreference.setUserId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(dietPreference);
     }
 
     private static Stream<Arguments> provideDifferentDietPreferences() {

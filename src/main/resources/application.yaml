@@ -1,4 +1,6 @@
 spring:
+  # profiles:
+  #   active: local
   application:
     name: tester
   config:
@@ -65,7 +67,9 @@ spring:
       ddl-auto: create-drop
 
 tester:
-  title: Local Tester Application  
+  title: Local Tester application
+  lookups:
+    seed-on-startup: false
 
 logging:
   level:
@@ -94,6 +98,8 @@ spring:
 
 tester:
   title: Render Tester Application
+  lookups:
+    seed-on-startup: true
 
 logging:
   level:

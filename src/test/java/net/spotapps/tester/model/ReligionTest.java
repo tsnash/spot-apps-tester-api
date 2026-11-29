@@ -1,33 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class ReligionTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentReligions")
     public void testReligionInequality(Religion testReligion1, Religion testReligion2) {
-        assertNotEquals(testReligion1, testReligion2, "Different religions should not be equal");
+        EqualityTestHelper.assertInequality(testReligion1, testReligion2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalReligions")
     public void testReligionEquality(Religion testReligion1, Religion testReligion2) {
-        assertEquals(testReligion1, testReligion2, "Identical religions should be equal");
+        EqualityTestHelper.assertEquality(testReligion1, testReligion2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalReligions")
     public void testReligionHashcodeEquality(Religion testReligion1, Religion testReligion2) {
-        assertEquals(testReligion1.hashCode(), testReligion2.hashCode(),
-                "Identical religions should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testReligion1, testReligion2);
+    }
+
+    @Test
+    public void testReligionDifferentTypeInequality() {
+        Religion religion = new Religion("Christianity", "Catholic");
+        religion.setReligionId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(religion);
     }
 
     private static Stream<Arguments> provideDifferentReligions() {
@@ -40,12 +46,10 @@ public class ReligionTest {
         Religion religion3 = new Religion("Islam", "Sunni");
         religion3.setReligionId(3L);
 
-        Religion religionNull = null;
-
         return Stream.of(
                 Arguments.of(religion1, religion2),
                 Arguments.of(religion1, religion3),
-                Arguments.of(religion1, religionNull));
+                Arguments.of(religion1, null));
     }
 
     private static Stream<Arguments> provideIdenticalReligions() {

@@ -2,9 +2,12 @@ package net.spotapps.tester.model;
 
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class LanguagePreferenceTest {
 
@@ -12,21 +15,28 @@ public class LanguagePreferenceTest {
     @MethodSource("provideDifferentLanguagePreferences")
     public void testLanguagePreferenceInequality(LanguagePreference testLanguagePreference1,
             LanguagePreference testLanguagePreference2) {
-        ModelTestHelper.assertInequality(testLanguagePreference1, testLanguagePreference2);
+        EqualityTestHelper.assertInequality(testLanguagePreference1, testLanguagePreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalLanguagePreferences")
     public void testLanguagePreferenceEquality(LanguagePreference testLanguagePreference1,
             LanguagePreference testLanguagePreference2) {
-        ModelTestHelper.assertEquality(testLanguagePreference1, testLanguagePreference2);
+        EqualityTestHelper.assertEquality(testLanguagePreference1, testLanguagePreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalLanguagePreferences")
     public void testLanguagePreferenceHashcodeEquality(LanguagePreference testLanguagePreference1,
             LanguagePreference testLanguagePreference2) {
-        ModelTestHelper.assertHashcodeEquality(testLanguagePreference1, testLanguagePreference2);
+        EqualityTestHelper.assertHashcodeEquality(testLanguagePreference1, testLanguagePreference2);
+    }
+
+    @Test
+    public void testLanguagePreferenceDifferentTypeInequality() {
+        LanguagePreference languagePreference = new LanguagePreference();
+        languagePreference.setUserId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(languagePreference);
     }
 
     private static Stream<Arguments> provideDifferentLanguagePreferences() {

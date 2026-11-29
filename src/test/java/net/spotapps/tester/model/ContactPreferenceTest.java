@@ -1,13 +1,13 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class ContactPreferenceTest {
 
@@ -15,23 +15,26 @@ public class ContactPreferenceTest {
     @MethodSource("provideDifferentContactPreferences")
     public void testContactPreferenceInequality(ContactPreference testContactPreference1,
             ContactPreference testContactPreference2) {
-        assertNotEquals(testContactPreference1, testContactPreference2,
-                "Different contact preferences should not be equal");
+        EqualityTestHelper.assertInequality(testContactPreference1, testContactPreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalContactPreferences")
     public void testContactPreferenceEquality(ContactPreference testContactPreference1,
             ContactPreference testContactPreference2) {
-        assertEquals(testContactPreference1, testContactPreference2, "Identical contact preferences should be equal");
+        EqualityTestHelper.assertEquality(testContactPreference1, testContactPreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalContactPreferences")
     public void testContactPreferenceHashcodeEquality(ContactPreference testContactPreference1,
             ContactPreference testContactPreference2) {
-        assertEquals(testContactPreference1.hashCode(), testContactPreference2.hashCode(),
-                "Identical contact preferences should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testContactPreference1, testContactPreference2);
+    }
+
+    @Test
+    public void testContactPreferenceDifferentTypeInequality() {
+        EqualityTestHelper.assertDifferentTypeInequality(createFullContactPreference(1L));
     }
 
     private static Stream<Arguments> provideDifferentContactPreferences() {
@@ -41,28 +44,16 @@ public class ContactPreferenceTest {
         ContactPreference contactPreference2 = new ContactPreference();
         contactPreference2.setUserId(2L);
 
-        ContactPreference contactPreferenceNull = new ContactPreference();
-        contactPreferenceNull.setUserId(null);
+        ContactPreference contactPreferenceNull1 = new ContactPreference();
+        ContactPreference contactPreferenceNull2 = new ContactPreference();
 
-        ContactPreference contactPreference3AllFields = new ContactPreference();
-        contactPreference3AllFields.setUserId(3L);
-        contactPreference3AllFields.setFirstName("John");
-        contactPreference3AllFields.setLastName("Doe");
-        contactPreference3AllFields.setPhoneNumber("1234567890");
-        contactPreference3AllFields.setEmailAddress("john.doe@example.com");
-        contactPreference3AllFields.setEmailVerified(true);
-
-        ContactPreference contactPreference4AllFields = new ContactPreference();
-        contactPreference4AllFields.setUserId(4L);
-        contactPreference4AllFields.setFirstName("John");
-        contactPreference4AllFields.setLastName("Doe");
-        contactPreference4AllFields.setPhoneNumber("1234567890");
-        contactPreference4AllFields.setEmailAddress("john.doe@example.com");
-        contactPreference4AllFields.setEmailVerified(true);
+        ContactPreference contactPreference3AllFields = createFullContactPreference(3L);
+        ContactPreference contactPreference4AllFields = createFullContactPreference(4L);
 
         return Stream.of(
                 Arguments.of(contactPreference1, contactPreference2),
-                Arguments.of(contactPreference1, contactPreferenceNull),
+                Arguments.of(contactPreference1, contactPreferenceNull1),
+                Arguments.of(contactPreferenceNull1, contactPreferenceNull2),
                 Arguments.of(contactPreference1, null),
                 Arguments.of(contactPreference3AllFields, contactPreference4AllFields));
     }
@@ -74,21 +65,22 @@ public class ContactPreferenceTest {
         ContactPreference contactPreference2 = new ContactPreference();
         contactPreference2.setUserId(1L);
 
-        ContactPreference contactPreferenceNull = new ContactPreference();
-        contactPreferenceNull.setUserId(null);
-
-        ContactPreference contactPreference1AllFields = new ContactPreference();
-        contactPreference1AllFields.setUserId(1L);
-        contactPreference1AllFields.setFirstName("John");
-        contactPreference1AllFields.setLastName("Doe");
-        contactPreference1AllFields.setPhoneNumber("1234567890");
-        contactPreference1AllFields.setEmailAddress("john.doe@example.com");
-        contactPreference1AllFields.setEmailVerified(true);
+        ContactPreference contactPreference1AllFields = createFullContactPreference(1L);
 
         return Stream.of(
                 Arguments.of(contactPreference1, contactPreference1),
                 Arguments.of(contactPreference1, contactPreference2),
-                Arguments.of(contactPreferenceNull, contactPreferenceNull),
                 Arguments.of(contactPreference1, contactPreference1AllFields));
+    }
+
+    private static ContactPreference createFullContactPreference(Long userId) {
+        ContactPreference contactPreference = new ContactPreference();
+        contactPreference.setUserId(userId);
+        contactPreference.setFirstName("John");
+        contactPreference.setLastName("Doe");
+        contactPreference.setPhoneNumber("1234567890");
+        contactPreference.setEmailAddress("john.doe@example.com");
+        contactPreference.setEmailVerified(true);
+        return contactPreference;
     }
 }

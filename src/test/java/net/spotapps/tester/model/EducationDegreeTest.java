@@ -1,33 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class EducationDegreeTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentEducationDegrees")
     public void testEducationDegreeInequality(EducationDegree testEducationDegree1, EducationDegree testEducationDegree2) {
-        assertNotEquals(testEducationDegree1, testEducationDegree2, "Different education degrees should not be equal");
+        EqualityTestHelper.assertInequality(testEducationDegree1, testEducationDegree2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalEducationDegrees")
     public void testEducationDegreeEquality(EducationDegree testEducationDegree1, EducationDegree testEducationDegree2) {
-        assertEquals(testEducationDegree1, testEducationDegree2, "Identical education degrees should be equal");
+        EqualityTestHelper.assertEquality(testEducationDegree1, testEducationDegree2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalEducationDegrees")
     public void testEducationDegreeHashcodeEquality(EducationDegree testEducationDegree1, EducationDegree testEducationDegree2) {
-        assertEquals(testEducationDegree1.hashCode(), testEducationDegree2.hashCode(),
-                "Identical education degrees should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testEducationDegree1, testEducationDegree2);
+    }
+
+    @Test
+    public void testEducationDegreeDifferentTypeInequality() {
+        EducationDegree educationDegree = new EducationDegree("Bachelor");
+        educationDegree.setEducationDegreeId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(educationDegree);
     }
 
     private static Stream<Arguments> provideDifferentEducationDegrees() {
@@ -37,11 +43,9 @@ public class EducationDegreeTest {
         EducationDegree educationDegree2 = new EducationDegree("Master");
         educationDegree2.setEducationDegreeId(2L);
 
-        EducationDegree educationDegreeNull = null;
-
         return Stream.of(
                 Arguments.of(educationDegree1, educationDegree2),
-                Arguments.of(educationDegree1, educationDegreeNull));
+                Arguments.of(educationDegree1, null));
     }
 
     private static Stream<Arguments> provideIdenticalEducationDegrees() {

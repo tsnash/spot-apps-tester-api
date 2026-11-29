@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import jakarta.annotation.PostConstruct;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -52,6 +53,7 @@ import net.spotapps.tester.model.ViceFrequency;
 import net.spotapps.tester.model.ViceType;
 
 @Service
+@ConditionalOnProperty(prefix = "tester.lookups", name = "seed-on-startup", havingValue = "true", matchIfMissing = false)
 public class LookupDataPopulationService {
 
     private final LookupDataProperties lookupProperties;
@@ -76,17 +78,17 @@ public class LookupDataPopulationService {
     private final TravelGroupSizeRepository travelGroupSizeRepository;
     private final TransactionTemplate transactionTemplate;
 
-    LookupDataPopulationService(LookupDataProperties lookupProperties, GenderRepository genderRepository, 
-            OrientationRepository orientationRepository, PersonalityScaleRepository personalityScaleRepository, 
-            RelationshipStatusRepository relationshipStatusRepository, 
-            RelationshipPracticeRepository relationshipPracticeRepository, 
-            RelationshipInterestRepository relationshipInterestRepository, 
-            ReligionRepository religionRepository, LifeStageRepository lifeStageRepository, 
-            ChildGenderRepository childGenderRepository, HouseholdStatusRepository householdStatusRepository, 
-            EducationDegreeRepository educationDegreeRepository, FluencyLevelRepository fluencyLevelRepository, 
-            ViceTypeRepository viceTypeRepository, ViceFrequencyRepository viceFrequencyRepository, 
-            PetTypeRepository petTypeRepository, TravelFrequencyRepository travelFrequencyRepository, 
-            TravelDurationRepository travelDurationRepository, TravelDistanceRepository travelDistanceRepository, 
+    LookupDataPopulationService(LookupDataProperties lookupProperties, GenderRepository genderRepository,
+            OrientationRepository orientationRepository, PersonalityScaleRepository personalityScaleRepository,
+            RelationshipStatusRepository relationshipStatusRepository,
+            RelationshipPracticeRepository relationshipPracticeRepository,
+            RelationshipInterestRepository relationshipInterestRepository,
+            ReligionRepository religionRepository, LifeStageRepository lifeStageRepository,
+            ChildGenderRepository childGenderRepository, HouseholdStatusRepository householdStatusRepository,
+            EducationDegreeRepository educationDegreeRepository, FluencyLevelRepository fluencyLevelRepository,
+            ViceTypeRepository viceTypeRepository, ViceFrequencyRepository viceFrequencyRepository,
+            PetTypeRepository petTypeRepository, TravelFrequencyRepository travelFrequencyRepository,
+            TravelDurationRepository travelDurationRepository, TravelDistanceRepository travelDistanceRepository,
             TravelGroupSizeRepository travelGroupSizeRepository, TransactionTemplate transactionTemplate) {
         this.lookupProperties = lookupProperties;
         this.genderRepository = genderRepository;
@@ -177,23 +179,28 @@ public class LookupDataPopulationService {
     }
 
     private void initOrientations() {
-        upsertMissingLookups(orientationRepository, Orientation::getName, lookupProperties.getOrientations(), Orientation::new);
+        upsertMissingLookups(orientationRepository, Orientation::getName, lookupProperties.getOrientations(),
+                Orientation::new);
     }
 
     private void initPersonalityScales() {
-        upsertMissingLookups(personalityScaleRepository, PersonalityScale::getName, lookupProperties.getPersonalityScales(), PersonalityScale::new);
+        upsertMissingLookups(personalityScaleRepository, PersonalityScale::getName,
+                lookupProperties.getPersonalityScales(), PersonalityScale::new);
     }
 
     private void initRelationshipStatuses() {
-        upsertMissingLookups(relationshipStatusRepository, RelationshipStatus::getName, lookupProperties.getRelationshipStatuses(), RelationshipStatus::new);
+        upsertMissingLookups(relationshipStatusRepository, RelationshipStatus::getName,
+                lookupProperties.getRelationshipStatuses(), RelationshipStatus::new);
     }
 
     private void initRelationshipPractices() {
-        upsertMissingLookups(relationshipPracticeRepository, RelationshipPractice::getName, lookupProperties.getRelationshipPractices(), RelationshipPractice::new);
+        upsertMissingLookups(relationshipPracticeRepository, RelationshipPractice::getName,
+                lookupProperties.getRelationshipPractices(), RelationshipPractice::new);
     }
 
     private void initRelationshipInterests() {
-        upsertMissingLookups(relationshipInterestRepository, RelationshipInterest::getName, lookupProperties.getRelationshipInterests(), RelationshipInterest::new);
+        upsertMissingLookups(relationshipInterestRepository, RelationshipInterest::getName,
+                lookupProperties.getRelationshipInterests(), RelationshipInterest::new);
     }
 
     private void initReligions() {
@@ -202,8 +209,7 @@ public class LookupDataPopulationService {
                 r -> r.getReligionName() + "|" + r.getBranchName(),
                 lookupProperties.getReligions(),
                 p -> p.getName() + "|" + p.getBranch(),
-                p -> new Religion(p.getName(), p.getBranch())
-        );
+                p -> new Religion(p.getName(), p.getBranch()));
     }
 
     private void initLifeStages() {
@@ -211,19 +217,23 @@ public class LookupDataPopulationService {
     }
 
     private void initChildGenders() {
-        upsertMissingLookups(childGenderRepository, ChildGender::getName, lookupProperties.getChildGenders(), ChildGender::new);
+        upsertMissingLookups(childGenderRepository, ChildGender::getName, lookupProperties.getChildGenders(),
+                ChildGender::new);
     }
 
     private void initHouseholdStatuses() {
-        upsertMissingLookups(householdStatusRepository, HouseholdStatus::getName, lookupProperties.getHouseholdStatuses(), HouseholdStatus::new);
+        upsertMissingLookups(householdStatusRepository, HouseholdStatus::getName,
+                lookupProperties.getHouseholdStatuses(), HouseholdStatus::new);
     }
 
     private void initEducationDegrees() {
-        upsertMissingLookups(educationDegreeRepository, EducationDegree::getName, lookupProperties.getEducationDegrees(), EducationDegree::new);
+        upsertMissingLookups(educationDegreeRepository, EducationDegree::getName,
+                lookupProperties.getEducationDegrees(), EducationDegree::new);
     }
 
     private void initFluencyLevels() {
-        upsertMissingLookups(fluencyLevelRepository, FluencyLevel::getName, lookupProperties.getFluencyLevels(), FluencyLevel::new);
+        upsertMissingLookups(fluencyLevelRepository, FluencyLevel::getName, lookupProperties.getFluencyLevels(),
+                FluencyLevel::new);
     }
 
     private void initViceTypes() {
@@ -231,7 +241,8 @@ public class LookupDataPopulationService {
     }
 
     private void initViceFrequencies() {
-        upsertMissingLookups(viceFrequencyRepository, ViceFrequency::getName, lookupProperties.getViceFrequencies(), ViceFrequency::new);
+        upsertMissingLookups(viceFrequencyRepository, ViceFrequency::getName, lookupProperties.getViceFrequencies(),
+                ViceFrequency::new);
     }
 
     private void initPetTypes() {
@@ -239,18 +250,22 @@ public class LookupDataPopulationService {
     }
 
     private void initTravelFrequencies() {
-        upsertMissingLookups(travelFrequencyRepository, TravelFrequency::getName, lookupProperties.getTravelFrequencies(), TravelFrequency::new);
+        upsertMissingLookups(travelFrequencyRepository, TravelFrequency::getName,
+                lookupProperties.getTravelFrequencies(), TravelFrequency::new);
     }
 
     private void initTravelDurations() {
-        upsertMissingLookups(travelDurationRepository, TravelDuration::getName, lookupProperties.getTravelDurations(), TravelDuration::new);
+        upsertMissingLookups(travelDurationRepository, TravelDuration::getName, lookupProperties.getTravelDurations(),
+                TravelDuration::new);
     }
 
     private void initTravelDistances() {
-        upsertMissingLookups(travelDistanceRepository, TravelDistance::getName, lookupProperties.getTravelDistances(), TravelDistance::new);
+        upsertMissingLookups(travelDistanceRepository, TravelDistance::getName, lookupProperties.getTravelDistances(),
+                TravelDistance::new);
     }
 
     private void initTravelGroupSizes() {
-        upsertMissingLookups(travelGroupSizeRepository, TravelGroupSize::getName, lookupProperties.getTravelGroupSizes(), TravelGroupSize::new);
+        upsertMissingLookups(travelGroupSizeRepository, TravelGroupSize::getName,
+                lookupProperties.getTravelGroupSizes(), TravelGroupSize::new);
     }
 }

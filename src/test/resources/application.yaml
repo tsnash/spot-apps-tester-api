@@ -1,2 +1,11 @@
+spring:
+  config:
+    import:
+      - "optional:classpath:application-lookups.yaml"
+
 encryption:
   key: ${TEST_ENCRYPTION_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+
+tester:
+  lookups:
+    seed-on-startup: false

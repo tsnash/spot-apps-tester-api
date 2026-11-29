@@ -1,13 +1,13 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class ReligionPreferenceTest {
 
@@ -15,27 +15,26 @@ public class ReligionPreferenceTest {
     @MethodSource("provideDifferentReligionPreferences")
     public void testReligionPreferenceInequality(ReligionPreference testReligionPreference1,
             ReligionPreference testReligionPreference2) {
-        assertNotEquals(testReligionPreference1, testReligionPreference2,
-                "Different religion preferences should not be equal");
-        if (testReligionPreference2 != null) {
-            assertNotEquals(testReligionPreference2, testReligionPreference1, "Inequality should be symmetric");
-        }
+        EqualityTestHelper.assertInequality(testReligionPreference1, testReligionPreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalReligionPreferences")
     public void testReligionPreferenceEquality(ReligionPreference testReligionPreference1,
             ReligionPreference testReligionPreference2) {
-        assertEquals(testReligionPreference1, testReligionPreference2, "Identical religion preferences should be equal");
-        assertEquals(testReligionPreference2, testReligionPreference1, "Equality should be symmetric");
+        EqualityTestHelper.assertEquality(testReligionPreference1, testReligionPreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalReligionPreferences")
     public void testReligionPreferenceHashcodeEquality(ReligionPreference testReligionPreference1,
             ReligionPreference testReligionPreference2) {
-        assertEquals(testReligionPreference1.hashCode(), testReligionPreference2.hashCode(),
-                "Identical religion preferences should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testReligionPreference1, testReligionPreference2);
+    }
+
+    @Test
+    public void testReligionPreferenceDifferentTypeInequality() {
+        EqualityTestHelper.assertDifferentTypeInequality(createFullReligionPreference(1L));
     }
 
     private static Stream<Arguments> provideDifferentReligionPreferences() {
@@ -45,28 +44,16 @@ public class ReligionPreferenceTest {
         ReligionPreference religionPreference2 = new ReligionPreference();
         religionPreference2.setUserId(2L);
 
-        ReligionPreference religionPreferenceNull = new ReligionPreference();
-        religionPreferenceNull.setUserId(null);
-
+        ReligionPreference religionPreferenceNull1 = new ReligionPreference();
         ReligionPreference religionPreferenceNull2 = new ReligionPreference();
-        religionPreferenceNull2.setUserId(null);
 
-        ReligionPreference religionPreference1AllFields = new ReligionPreference();
-        religionPreference1AllFields.setUserId(1L);
-        religionPreference1AllFields.setReligion(new Religion("Christianity", "Catholic"));
-        religionPreference1AllFields.setImportance(5);
-        religionPreference1AllFields.setSameReligion(true);
-
-        ReligionPreference religionPreference2AllFields = new ReligionPreference();
-        religionPreference2AllFields.setUserId(2L);
-        religionPreference2AllFields.setReligion(new Religion("Christianity", "Catholic"));
-        religionPreference2AllFields.setImportance(5);
-        religionPreference2AllFields.setSameReligion(true);
+        ReligionPreference religionPreference1AllFields = createFullReligionPreference(1L);
+        ReligionPreference religionPreference2AllFields = createFullReligionPreference(2L);
 
         return Stream.of(
                 Arguments.of(religionPreference1, religionPreference2),
-                Arguments.of(religionPreference1, religionPreferenceNull),
-                Arguments.of(religionPreferenceNull, religionPreferenceNull2),
+                Arguments.of(religionPreference1, religionPreferenceNull1),
+                Arguments.of(religionPreferenceNull1, religionPreferenceNull2),
                 Arguments.of(religionPreference1, null),
                 Arguments.of(religionPreference1AllFields, religionPreference2AllFields));
     }
@@ -78,15 +65,20 @@ public class ReligionPreferenceTest {
         ReligionPreference religionPreference2 = new ReligionPreference();
         religionPreference2.setUserId(1L);
 
-        ReligionPreference religionPreference1AllFields = new ReligionPreference();
-        religionPreference1AllFields.setUserId(1L);
-        religionPreference1AllFields.setReligion(new Religion("Christianity", "Catholic"));
-        religionPreference1AllFields.setImportance(5);
-        religionPreference1AllFields.setSameReligion(true);
+        ReligionPreference religionPreference1AllFields = createFullReligionPreference(1L);
 
         return Stream.of(
                 Arguments.of(religionPreference1, religionPreference1),
                 Arguments.of(religionPreference1, religionPreference2),
                 Arguments.of(religionPreference1, religionPreference1AllFields));
+    }
+
+    private static ReligionPreference createFullReligionPreference(Long userId) {
+        ReligionPreference religionPreference = new ReligionPreference();
+        religionPreference.setUserId(userId);
+        religionPreference.setReligion(new Religion("Christianity", "Catholic"));
+        religionPreference.setImportance(5);
+        religionPreference.setSameReligion(true);
+        return religionPreference;
     }
 }

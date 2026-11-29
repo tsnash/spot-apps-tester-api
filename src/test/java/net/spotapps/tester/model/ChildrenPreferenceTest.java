@@ -1,13 +1,13 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class ChildrenPreferenceTest {
 
@@ -15,27 +15,28 @@ public class ChildrenPreferenceTest {
     @MethodSource("provideDifferentChildrenPreferences")
     public void testChildrenPreferenceInequality(ChildrenPreference testChildrenPreference1,
             ChildrenPreference testChildrenPreference2) {
-        assertNotEquals(testChildrenPreference1, testChildrenPreference2,
-                "Different children preferences should not be equal");
-        if (testChildrenPreference2 != null) {
-            assertNotEquals(testChildrenPreference2, testChildrenPreference1, "Inequality should be symmetric");
-        }
+        EqualityTestHelper.assertInequality(testChildrenPreference1, testChildrenPreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalChildrenPreferences")
     public void testChildrenPreferenceEquality(ChildrenPreference testChildrenPreference1,
             ChildrenPreference testChildrenPreference2) {
-        assertEquals(testChildrenPreference1, testChildrenPreference2, "Identical children preferences should be equal");
-        assertEquals(testChildrenPreference2, testChildrenPreference1, "Equality should be symmetric");
+        EqualityTestHelper.assertEquality(testChildrenPreference1, testChildrenPreference2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalChildrenPreferences")
     public void testChildrenPreferenceHashcodeEquality(ChildrenPreference testChildrenPreference1,
             ChildrenPreference testChildrenPreference2) {
-        assertEquals(testChildrenPreference1.hashCode(), testChildrenPreference2.hashCode(),
-                "Identical children preferences should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testChildrenPreference1, testChildrenPreference2);
+    }
+
+    @Test
+    public void testChildrenPreferenceDifferentTypeInequality() {
+        ChildrenPreference childrenPreference = new ChildrenPreference();
+        childrenPreference.setUserId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(childrenPreference);
     }
 
     private static Stream<Arguments> provideDifferentChildrenPreferences() {

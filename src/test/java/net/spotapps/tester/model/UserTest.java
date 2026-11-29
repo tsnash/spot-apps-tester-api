@@ -1,32 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class UserTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentUsers")
     public void testUserInequality(User user1, User user2) {
-        assertNotEquals(user1, user2, "Different users should not be equal");
+        EqualityTestHelper.assertInequality(user1, user2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalUsers")
     public void testUserEquality(User user1, User user2) {
-        assertEquals(user1, user2, "Identical users should be equal");
+        EqualityTestHelper.assertEquality(user1, user2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalUsers")
     public void testUserHashcodeEquality(User user1, User user2) {
-        assertEquals(user1.hashCode(), user2.hashCode(), "Identical users should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(user1, user2);
+    }
+
+    @Test
+    public void testUserDifferentTypeInequality() {
+        User user = new User();
+        user.setUserId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(user);
     }
 
     private static Stream<Arguments> provideDifferentUsers() {
@@ -36,11 +43,13 @@ public class UserTest {
         User user2 = new User();
         user2.setUserId(2L);
 
-        User userNull = new User();
+        User userNull1 = new User();
+        User userNull2 = new User();
 
         return Stream.of(
                 Arguments.of(user1, user2),
-                Arguments.of(user1, userNull),
+                Arguments.of(user1, userNull1),
+                Arguments.of(userNull1, userNull2),
                 Arguments.of(user1, null));
     }
 
@@ -51,11 +60,8 @@ public class UserTest {
         User user2 = new User();
         user2.setUserId(1L);
 
-        User userNull = new User();
-
         return Stream.of(
                 Arguments.of(user1, user1),
-                Arguments.of(user1, user2),
-                Arguments.of(userNull, userNull));
+                Arguments.of(user1, user2));
     }
 }

@@ -1,33 +1,39 @@
 package net.spotapps.tester.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import net.spotapps.tester.EqualityTestHelper;
 
 public class ViceFrequencyTest {
 
     @ParameterizedTest
     @MethodSource("provideDifferentViceFrequencies")
     public void testViceFrequencyInequality(ViceFrequency testViceFrequency1, ViceFrequency testViceFrequency2) {
-        assertNotEquals(testViceFrequency1, testViceFrequency2, "Different vice frequencies should not be equal");
+        EqualityTestHelper.assertInequality(testViceFrequency1, testViceFrequency2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalViceFrequencies")
     public void testViceFrequencyEquality(ViceFrequency testViceFrequency1, ViceFrequency testViceFrequency2) {
-        assertEquals(testViceFrequency1, testViceFrequency2, "Identical vice frequencies should be equal");
+        EqualityTestHelper.assertEquality(testViceFrequency1, testViceFrequency2);
     }
 
     @ParameterizedTest
     @MethodSource("provideIdenticalViceFrequencies")
     public void testViceFrequencyHashcodeEquality(ViceFrequency testViceFrequency1, ViceFrequency testViceFrequency2) {
-        assertEquals(testViceFrequency1.hashCode(), testViceFrequency2.hashCode(),
-                "Identical vice frequencies should have equal hash codes");
+        EqualityTestHelper.assertHashcodeEquality(testViceFrequency1, testViceFrequency2);
+    }
+
+    @Test
+    public void testViceFrequencyDifferentTypeInequality() {
+        ViceFrequency viceFrequency = new ViceFrequency("Never");
+        viceFrequency.setViceFrequencyId(1L);
+        EqualityTestHelper.assertDifferentTypeInequality(viceFrequency);
     }
 
     private static Stream<Arguments> provideDifferentViceFrequencies() {
@@ -37,11 +43,9 @@ public class ViceFrequencyTest {
         ViceFrequency viceFrequency2 = new ViceFrequency("Sometimes");
         viceFrequency2.setViceFrequencyId(2L);
 
-        ViceFrequency viceFrequencyNull = null;
-
         return Stream.of(
                 Arguments.of(viceFrequency1, viceFrequency2),
-                Arguments.of(viceFrequency1, viceFrequencyNull));
+                Arguments.of(viceFrequency1, null));
     }
 
     private static Stream<Arguments> provideIdenticalViceFrequencies() {
